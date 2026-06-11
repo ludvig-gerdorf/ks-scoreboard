@@ -4,6 +4,9 @@ const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        display: ['var(--font-geist-sans)', 'sans-serif'],
+      },
       colors: {
         brand: {
           purple: {
