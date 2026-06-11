@@ -9,35 +9,31 @@ interface Props {
 const podiumConfig = {
   1: {
     height: 'h-36',
-    medal: '👑',
     labelColor: 'text-yellow-400',
     border: 'border-yellow-400',
     bg: 'from-yellow-900/40 to-purple-900/40',
-    numberBg: 'bg-yellow-400',
   },
   2: {
     height: 'h-24',
-    medal: '🥈',
     labelColor: 'text-gray-300',
     border: 'border-gray-400',
     bg: 'from-gray-700/40 to-purple-900/40',
-    numberBg: 'bg-gray-400',
   },
   3: {
     height: 'h-16',
-    medal: '🥉',
     labelColor: 'text-amber-600',
     border: 'border-amber-700',
     bg: 'from-amber-900/40 to-purple-900/40',
-    numberBg: 'bg-amber-700',
   },
 }
 
 export function PodiumSlot({ team, position }: Props) {
   const config = podiumConfig[position]
-  const imageUrl = team.image_url
-    ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/team-images/${team.image_url}`
-    : null
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const imageUrl =
+    base && team.image_url
+      ? `${base}/storage/v1/object/public/team-images/${team.image_url}`
+      : null
 
   return (
     <div className="flex flex-col items-center gap-2 w-40">
@@ -55,13 +51,16 @@ export function PodiumSlot({ team, position }: Props) {
               className="object-cover w-full h-full"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-white font-bold text-2xl">
+            <div
+              aria-label={team.name}
+              className="w-full h-full flex items-center justify-center text-white font-bold text-2xl"
+            >
               {team.name.charAt(0).toUpperCase()}
             </div>
           )}
         </div>
         <span
-          className={`font-semibold text-sm text-center leading-tight max-w-full truncate px-1 ${config.labelColor}`}
+          className={`w-full font-semibold text-sm text-center leading-tight truncate px-1 ${config.labelColor}`}
         >
           {team.name}
         </span>
