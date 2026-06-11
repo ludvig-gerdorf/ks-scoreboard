@@ -80,3 +80,15 @@ create policy "Authenticated can delete team images"
   on storage.objects for delete
   to authenticated
   using (bucket_id = 'team-images');
+
+-- Atomic point adjustment RPC (prevents race conditions on concurrent updates)
+-- Run this in Supabase SQL editor: https://supabase.com/dashboard/project/jwjeixeoadjbnixsesfi/sql/new
+create or replace function adjust_team_points(team_id uuid, delta integer)
+returns void
+language sql
+security definer
+as $$
+  update teams
+  set points = greatest(0, points + delta)
+  where id = team_id;
+$$;
