@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, useEffect, useRef } from 'react'
 import { updateTeam } from '@/lib/actions/teams'
 import type { Team } from '@/lib/supabase/types'
 
@@ -12,6 +12,11 @@ interface Props {
 export function EditTeamModal({ team, onClose }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
+  const nameInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    nameInputRef.current?.focus()
+  }, [])
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -33,7 +38,7 @@ export function EditTeamModal({ team, onClose }: Props) {
       aria-modal="true"
       aria-label={`Rediger ${team.name}`}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+      onClick={(e) => { if (!isPending && e.target === e.currentTarget) onClose() }}
     >
       <div className="bg-purple-950 border border-purple-700 rounded-2xl p-6 w-full max-w-md shadow-2xl">
         <h2 className="text-white font-bold text-lg mb-4">Rediger hold</h2>
@@ -44,6 +49,7 @@ export function EditTeamModal({ team, onClose }: Props) {
               Holdnavn
             </label>
             <input
+              ref={nameInputRef}
               id="edit-name"
               name="name"
               type="text"
@@ -76,7 +82,8 @@ export function EditTeamModal({ team, onClose }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2 rounded-lg border border-purple-700 text-purple-300 hover:text-white transition-colors"
+              disabled={isPending}
+              className="px-5 py-2 rounded-lg border border-purple-700 text-purple-300 hover:text-white disabled:opacity-40 transition-colors"
             >
               Annuller
             </button>
