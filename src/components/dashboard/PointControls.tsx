@@ -13,10 +13,12 @@ export function PointControls({ teamId, points }: Props) {
   const [displayPoints, setDisplayPoints] = useState(points)
 
   function handleAdjust(delta: number) {
+    const prev = displayPoints
     const next = Math.max(0, displayPoints + delta)
     setDisplayPoints(next)
     startTransition(async () => {
-      await adjustPoints(teamId, delta)
+      const result = await adjustPoints(teamId, delta)
+      if (result?.error) setDisplayPoints(prev)
     })
   }
 

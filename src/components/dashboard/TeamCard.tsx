@@ -22,7 +22,12 @@ export function TeamCard({ team, onEditClick }: Props) {
   async function handleDelete() {
     if (!confirm(`Slet holdet "${team.name}"?`)) return
     setIsDeleting(true)
-    await deleteTeam(team.id)
+    try {
+      const result = await deleteTeam(team.id)
+      if (result?.error) alert(result.error)
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
   return (
