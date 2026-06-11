@@ -38,7 +38,10 @@ export function useRealtimeTeams(initialTeams: Team[]) {
           })
         }
       )
-      .subscribe()
+      .subscribe((status, err) => {
+        if (err) console.error('[realtime] subscription error:', err)
+        else if (status === 'CHANNEL_ERROR') console.error('[realtime] channel error — check RLS and publication')
+      })
 
     return () => {
       supabase.removeChannel(channel)

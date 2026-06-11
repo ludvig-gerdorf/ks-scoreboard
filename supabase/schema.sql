@@ -26,9 +26,9 @@ create trigger teams_updated_at
 alter table teams enable row level security;
 
 drop policy if exists "Authenticated users can read teams" on teams;
-create policy "Authenticated users can read teams"
+drop policy if exists "Public can read teams" on teams;
+create policy "Public can read teams"
   on teams for select
-  to authenticated
   using (true);
 
 drop policy if exists "Authenticated users can insert teams" on teams;
