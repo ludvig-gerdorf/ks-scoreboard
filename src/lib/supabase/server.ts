@@ -1,18 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
-import type { Team } from './types'
-
-type DB = {
-  public: {
-    Tables: {
-      teams: {
-        Row: Team
-        Insert: Omit<Team, 'id' | 'created_at' | 'updated_at'>
-        Update: Partial<Omit<Team, 'id' | 'created_at' | 'updated_at'>>
-      }
-    }
-  }
-}
+import type { DB } from './types'
 
 export async function createClient() {
   const cookieStore = await cookies()

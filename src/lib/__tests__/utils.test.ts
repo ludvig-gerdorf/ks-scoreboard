@@ -1,4 +1,4 @@
-import { sortByPoints } from '../utils'
+import { sortByPoints, getPublicImageUrl } from '../utils'
 import type { Team } from '../supabase/types'
 
 const makeTeam = (id: string, points: number): Team => ({
@@ -30,7 +30,29 @@ describe('sortByPoints', () => {
   it('handles tie in points (stable order)', () => {
     const teams = [makeTeam('a', 10), makeTeam('b', 10)]
     const sorted = sortByPoints(teams)
-    expect(sorted).toHaveLength(2)
-    expect(sorted.every((t) => t.points === 10)).toBe(true)
+    expect(sorted.map((t) => t.id)).toEqual(['a', 'b'])
+  })
+})
+
+describe('getPublicImageUrl', () => {
+  const OLD_ENV = process.env
+
+  beforeEach(() => {
+    process.env = { ...OLD_ENV, NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co' }
+  })
+
+  afterEach(() => {
+    process.env = OLD_ENV
+  })
+
+  it('builds the correct storage URL', () => {
+    expect(getPublicImageUrl('abc.png')).toBe(
+      'https://example.supabase.co/storage/v1/object/public/team-images/abc.png'
+    )
+  })
+
+  it('throws when NEXT_PUBLIC_SUPABASE_URL is not set', () => {
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL
+    expect(() => getPublicImageUrl('abc.png')).toThrow('NEXT_PUBLIC_SUPABASE_URL is not set')
   })
 })

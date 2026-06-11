@@ -5,5 +5,7 @@ export function sortByPoints(teams: Team[]): Team[] {
 }
 
 export function getPublicImageUrl(path: string): string {
-  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/team-images/${path}`
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL
+  if (!base) throw new Error('NEXT_PUBLIC_SUPABASE_URL is not set')
+  return `${base}/storage/v1/object/public/team-images/${path}`
 }
