@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, useEffect } from 'react'
 import { adjustPoints } from '@/lib/actions/teams'
 
 interface Props {
@@ -11,6 +11,10 @@ interface Props {
 export function PointControls({ teamId, points }: Props) {
   const [isPending, startTransition] = useTransition()
   const [displayPoints, setDisplayPoints] = useState(points)
+
+  useEffect(() => {
+    if (!isPending) setDisplayPoints(points)
+  }, [points, isPending])
 
   function handleAdjust(delta: number) {
     const prev = displayPoints

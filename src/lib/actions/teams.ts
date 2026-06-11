@@ -17,6 +17,9 @@ export async function createTeam(formData: FormData): Promise<{ error?: string }
   let image_url: string | null = null
 
   if (imageFile && imageFile.size > 0) {
+    const ALLOWED = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
+    if (!ALLOWED.includes(imageFile.type)) return { error: 'Kun billeder er tilladt (JPEG, PNG, GIF, WebP).' }
+    if (imageFile.size > 5 * 1024 * 1024) return { error: 'Billede må maksimalt være 5 MB.' }
     const ext = imageFile.name.split('.').pop() ?? 'bin'
     const path = `${crypto.randomUUID()}.${ext}`
     const { error: uploadError } = await supabase.storage
@@ -50,6 +53,9 @@ export async function updateTeam(
   const updates: { name: string; image_url?: string } = { name }
 
   if (imageFile && imageFile.size > 0) {
+    const ALLOWED = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
+    if (!ALLOWED.includes(imageFile.type)) return { error: 'Kun billeder er tilladt (JPEG, PNG, GIF, WebP).' }
+    if (imageFile.size > 5 * 1024 * 1024) return { error: 'Billede må maksimalt være 5 MB.' }
     const ext = imageFile.name.split('.').pop() ?? 'bin'
     const path = `${crypto.randomUUID()}.${ext}`
     const { error: uploadError } = await supabase.storage

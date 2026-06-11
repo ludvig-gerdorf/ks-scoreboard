@@ -11,9 +11,11 @@ interface Props {
 }
 
 export function AnimatedScoreRow({ team, rank, isRising }: Props) {
-  const imageUrl = team.image_url
-    ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/team-images/${team.image_url}`
-    : null
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const imageUrl =
+    base && team.image_url
+      ? `${base}/storage/v1/object/public/team-images/${team.image_url}`
+      : null
 
   return (
     <motion.div

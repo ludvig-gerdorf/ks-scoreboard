@@ -87,6 +87,7 @@ create or replace function adjust_team_points(team_id uuid, delta integer)
 returns void
 language sql
 security definer
+set search_path = public
 as $$
   update teams
   set points = greatest(0, points + delta)
