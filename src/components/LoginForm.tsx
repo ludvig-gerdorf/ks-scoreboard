@@ -35,7 +35,7 @@ export function LoginForm() {
       </div>
 
       {state?.error && (
-        <p className="text-red-400 text-sm">{state.error}</p>
+        <p role="alert" className="text-red-400 text-sm">{state.error}</p>
       )}
 
       <button
