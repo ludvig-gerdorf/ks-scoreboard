@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition, useEffect } from 'react'
+import { useOptimistic, useTransition } from 'react'
 import { adjustPoints } from '@/lib/actions/teams'
 
 interface Props {
@@ -8,45 +8,50 @@ interface Props {
   points: number
 }
 
+const ADD_DELTAS = [1, 2, 3, 4, 5] as const
+
 export function PointControls({ teamId, points }: Props) {
   const [isPending, startTransition] = useTransition()
-  const [displayPoints, setDisplayPoints] = useState(points)
-
-  useEffect(() => {
-    if (!isPending) setDisplayPoints(points)
-  }, [points, isPending])
+  const [displayPoints, addOptimistic] = useOptimistic(
+    points,
+    (current, delta: number) => current + delta
+  )
 
   function handleAdjust(delta: number) {
-    const prev = displayPoints
-    const next = Math.max(0, displayPoints + delta)
-    setDisplayPoints(next)
     startTransition(async () => {
-      const result = await adjustPoints(teamId, delta)
-      if (result?.error) setDisplayPoints(prev)
+      addOptimistic(delta)
+      await adjustPoints(teamId, delta)
+      // On error the optimistic delta is automatically discarded when the
+      // transition settles, reverting to the server-provided `points`.
     })
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2">
       <button
         onClick={() => handleAdjust(-1)}
-        disabled={isPending || displayPoints === 0}
-        className="w-9 h-9 rounded-full bg-purple-800 hover:bg-purple-700 disabled:opacity-40 text-white font-bold text-xl flex items-center justify-center transition-colors"
-        aria-label="Fjern point"
+        disabled={isPending}
+        className="w-9 h-9 rounded-full bg-red-600 hover:bg-red-500 disabled:opacity-40 text-white font-bold text-base flex items-center justify-center transition-colors"
+        aria-label="Træk 1 fra"
       >
-        −
+        −1
       </button>
-      <span className="text-white font-bold text-xl tabular-nums w-10 text-center">
+      <span className="text-white font-bold text-xl tabular-nums w-12 text-center">
         {displayPoints}
       </span>
-      <button
-        onClick={() => handleAdjust(1)}
-        disabled={isPending}
-        className="w-9 h-9 rounded-full bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-white font-bold text-xl flex items-center justify-center transition-colors"
-        aria-label="Tilføj point"
-      >
-        +
-      </button>
+      <div className="flex items-center gap-1.5">
+        {ADD_DELTAS.map((delta) => (
+          <button
+            key={delta}
+            onClick={() => handleAdjust(delta)}
+            disabled={isPending}
+            className="w-9 h-9 rounded-full bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-white font-bold text-base flex items-center justify-center transition-colors"
+            aria-label={`Læg ${delta} til`}
+          >
+            +{delta}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

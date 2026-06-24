@@ -21,6 +21,9 @@ export function AnimatedScoreRow({ team, rank, isRising }: Props) {
     <motion.div
       layout
       layoutId={team.id}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.9 }}
       style={{ zIndex: isRising ? 10 : 1, position: 'relative' }}
       transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
       className="flex items-center gap-4 px-6 py-3 bg-purple-900/40 border border-purple-700/50 rounded-xl backdrop-blur-sm"
@@ -46,9 +49,15 @@ export function AnimatedScoreRow({ team, rank, isRising }: Props) {
       <span className="flex-1 font-semibold text-white text-lg truncate">
         {team.name}
       </span>
-      <span className="font-bold text-orange-400 text-xl tabular-nums">
+      <motion.span
+        key={team.points}
+        initial={{ scale: 1.5 }}
+        animate={{ scale: 1 }}
+        transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+        className="font-bold text-orange-400 text-xl tabular-nums"
+      >
         {team.points}
-      </span>
+      </motion.span>
     </motion.div>
   )
 }

@@ -21,7 +21,7 @@ export function ScoreTable({ teams, previousOrder }: Props) {
         <span className="flex-1">Hold</span>
         <span>Point</span>
       </div>
-      <AnimatePresence>
+      <AnimatePresence mode="popLayout" initial={false}>
         {/* previousOrder contains ALL teams (including top-3 podium), so currIndex = i+3 */}
         {tableTeams.map((team, i) => {
           const prevIndex = previousOrder.indexOf(team.id)

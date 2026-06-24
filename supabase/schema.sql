@@ -90,6 +90,6 @@ security definer
 set search_path = public
 as $$
   update teams
-  set points = greatest(0, points + delta)
+  set points = points + delta
   where id = team_id;
 $$;

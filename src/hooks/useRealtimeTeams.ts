@@ -8,7 +8,17 @@ import type { Team } from '@/lib/supabase/types'
 export function useRealtimeTeams(initialTeams: Team[]) {
   const sorted = sortByPoints(initialTeams)
   const [teams, setTeams] = useState<Team[]>(sorted)
-  const previousOrderRef = useRef<string[]>(sorted.map((t) => t.id))
+  const [previousOrder, setPreviousOrder] = useState<string[]>(() =>
+    sorted.map((t) => t.id)
+  )
+
+  // Mirror the latest teams into a ref so the realtime handler can read the
+  // current order without re-subscribing (refs are only written in effects,
+  // never read during render).
+  const teamsRef = useRef(teams)
+  useEffect(() => {
+    teamsRef.current = teams
+  }, [teams])
 
   useEffect(() => {
     const supabase = createClient()
@@ -18,24 +28,24 @@ export function useRealtimeTeams(initialTeams: Team[]) {
         'postgres_changes',
         { event: '*', schema: 'public', table: 'teams' },
         (payload) => {
-          setTeams((prev) => {
-            previousOrderRef.current = prev.map((t) => t.id)
-            let next: Team[]
-            if (payload.eventType === 'INSERT') {
-              next = sortByPoints([...prev, payload.new as Team])
-            } else if (payload.eventType === 'UPDATE') {
-              next = sortByPoints(
-                prev.map((t) =>
-                  t.id === (payload.new as Team).id ? (payload.new as Team) : t
-                )
+          const prev = teamsRef.current
+          setPreviousOrder(prev.map((t) => t.id))
+
+          let next: Team[]
+          if (payload.eventType === 'INSERT') {
+            next = sortByPoints([...prev, payload.new as Team])
+          } else if (payload.eventType === 'UPDATE') {
+            next = sortByPoints(
+              prev.map((t) =>
+                t.id === (payload.new as Team).id ? (payload.new as Team) : t
               )
-            } else {
-              next = prev.filter(
-                (t) => t.id !== (payload.old as { id: string }).id
-              )
-            }
-            return next
-          })
+            )
+          } else {
+            next = prev.filter(
+              (t) => t.id !== (payload.old as { id: string }).id
+            )
+          }
+          setTeams(next)
         }
       )
       .subscribe((status, err) => {
@@ -48,5 +58,5 @@ export function useRealtimeTeams(initialTeams: Team[]) {
     }
   }, [])
 
-  return { teams, previousOrder: previousOrderRef.current }
+  return { teams, previousOrder }
 }

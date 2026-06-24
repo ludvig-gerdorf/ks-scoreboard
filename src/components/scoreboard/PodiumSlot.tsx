@@ -1,3 +1,6 @@
+'use client'
+
+import { motion } from 'framer-motion'
 import Image from 'next/image'
 import type { Team } from '@/lib/supabase/types'
 
@@ -36,7 +39,12 @@ export function PodiumSlot({ team, position }: Props) {
       : null
 
   return (
-    <div className="flex flex-col items-center gap-2 w-40">
+    <motion.div
+      layout
+      layoutId={team.id}
+      transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+      className="flex flex-col items-center gap-2 w-40"
+    >
       {/* Team info above podium block */}
       <div className="flex flex-col items-center gap-1">
         <div
@@ -64,9 +72,15 @@ export function PodiumSlot({ team, position }: Props) {
         >
           {team.name}
         </span>
-        <span className={`font-bold text-xl ${config.labelColor} tabular-nums`}>
+        <motion.span
+          key={team.points}
+          initial={{ scale: 1.5 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+          className={`font-bold text-xl ${config.labelColor} tabular-nums`}
+        >
           {team.points}
-        </span>
+        </motion.span>
       </div>
 
       {/* Podium block */}
@@ -75,6 +89,6 @@ export function PodiumSlot({ team, position }: Props) {
       >
         <span className="text-white font-black text-3xl">{position}</span>
       </div>
-    </div>
+    </motion.div>
   )
 }
